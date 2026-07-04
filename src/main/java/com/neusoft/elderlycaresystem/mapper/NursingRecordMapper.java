@@ -1,0 +1,9 @@
+package com.neusoft.elderlycaresystem.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.neusoft.elderlycaresystem.entity.NursingRecord;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface NursingRecordMapper extends BaseMapper<NursingRecord> {
+}

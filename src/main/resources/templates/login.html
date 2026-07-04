@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 养老院管理系统</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #075e5b 0%, #0a8e8a 35%, #14c4bd 70%, #22e6d8 100%);
+            position: relative; overflow: hidden;
+        }
+        body::before {
+            content: "";
+            position: absolute; width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(34,230,216,0.12) 0%, transparent 70%);
+            top: -200px; right: -200px; border-radius: 50%;
+        }
+        body::after {
+            content: "";
+            position: absolute; width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(92,240,230,0.10) 0%, transparent 70%);
+            bottom: -120px; left: -120px; border-radius: 50%;
+        }
+        .login-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 48px 44px 40px;
+            width: 400px;
+            box-shadow: 0 24px 64px rgba(7,94,91,0.22);
+            position: relative; z-index: 1;
+            animation: fadeUp 0.5s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-logo {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #0a8e8a 0%, #14c4bd 100%);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; font-family: "SimSun", "Songti SC", serif;
+            color: #fff;
+            margin: 0 auto 18px;
+            box-shadow: 0 4px 20px rgba(10,142,138,0.3);
+        }
+        .login-container h1 {
+            text-align: center; color: #075e5b;
+            margin-bottom: 4px; font-size: 24px; font-weight: 700;
+        }
+        .login-container .subtitle {
+            text-align: center; color: #85a8a8;
+            margin-bottom: 36px; font-size: 15px;
+        }
+        .input-group { position: relative; margin-bottom: 24px; }
+        .input-group input {
+            width: 100%;
+            padding: 16px 16px 6px;
+            border: 1.5px solid #d0e4e4;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.25s;
+            background: #fafcfc;
+            height: 52px;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #14c4bd;
+            box-shadow: 0 0 0 4px rgba(20,196,189,0.12);
+            background: #fff;
+        }
+        .input-group label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            color: #85a8a8;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            background: transparent;
+            padding: 0 4px;
+        }
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: 8px;
+            transform: translateY(0);
+            font-size: 12px;
+            color: #0a8e8a;
+            background: linear-gradient(to bottom, transparent 45%, #fafcfc 45%, #fafcfc 55%, transparent 55%);
+        }
+        .input-group input:focus + label { color: #14c4bd; }
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #0a8e8a 0%, #14c4bd 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 4px 16px rgba(20,196,189,0.3);
+            letter-spacing: 3px;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(20,196,189,0.4);
+        }
+        .btn-login:active { transform: translateY(0); }
+        .error-msg { color: #e74c3c; text-align: center; margin-top: 12px; font-size: 14px; display: none; }
+        .tips {
+            margin-top: 28px; padding: 14px 18px;
+            background: #f0fdfb; border-radius: 10px;
+            font-size: 13px; color: #85a8a8; line-height: 1.8;
+            border: 1px solid #baf9f4;
+        }
+        .tips b { color: #0a8e8a; }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-logo">颐</div>
+    <h1>养老院管理系统</h1>
+    <p class="subtitle">东软颐养中心 · 请登录</p>
+    <form id="loginForm">
+        <div class="input-group">
+            <input type="text" id="username" name="username" placeholder=" " required>
+            <label for="username">账号</label>
+        </div>
+        <div class="input-group">
+            <input type="password" id="password" name="password" placeholder=" " required>
+            <label for="password">密码</label>
+        </div>
+        <button type="submit" class="btn-login">登 录</button>
+        <div id="errorMsg" class="error-msg"></div>
+    </form>
+    <div class="tips">
+        <b>测试账号：</b>admin / 123456 &nbsp;|&nbsp; zhang / 123456 &nbsp;|&nbsp; li / 123456
+    </div>
+</div>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errEl = document.getElementById('errorMsg');
+    try {
+        const resp = await fetch('/api/user/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await resp.json();
+        if (data.success) {
+            window.location.href = '/';
+        } else {
+            errEl.style.display = 'block';
+            errEl.textContent = data.message;
+        }
+    } catch (err) {
+        errEl.style.display = 'block';
+        errEl.textContent = '网络错误，请稍后重试';
+    }
+});
+</script>
+</body>
+</html>

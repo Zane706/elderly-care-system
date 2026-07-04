@@ -1,0 +1,97 @@
+-- ============================================================
+-- 养老院管理系统 - 数据库初始化脚本
+-- ============================================================
+CREATE DATABASE IF NOT EXISTS elderly_care
+    DEFAULT CHARACTER SET utf8mb4
+    DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE elderly_care;
+
+-- 1. 系统用户表
+CREATE TABLE IF NOT EXISTS sys_user (
+    id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    username    VARCHAR(50)  NOT NULL UNIQUE COMMENT '登录账号',
+    password    VARCHAR(100) NOT NULL COMMENT '登录密码',
+    name        VARCHAR(50)  NOT NULL COMMENT '显示姓名',
+    role        VARCHAR(20)  NOT NULL DEFAULT '健康管家' COMMENT '角色',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统用户';
+
+-- 2. 客户（老人）信息表
+CREATE TABLE IF NOT EXISTS customer (
+    id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(50)  NOT NULL COMMENT '姓名',
+    age         INT                   DEFAULT NULL COMMENT '年龄',
+    room        VARCHAR(20)           DEFAULT NULL COMMENT '房间号',
+    bed         VARCHAR(20)           DEFAULT NULL COMMENT '床号',
+    level       VARCHAR(20)  NOT NULL DEFAULT '二级护理' COMMENT '护理级别',
+    status      VARCHAR(20)  NOT NULL DEFAULT '入住' COMMENT '状态：入住/外出/退住',
+    bed_state   VARCHAR(20)           DEFAULT NULL COMMENT '床位占用状态',
+    contact     VARCHAR(30)           DEFAULT NULL COMMENT '家属联系方式',
+    diet        VARCHAR(100)          DEFAULT NULL COMMENT '饮食要求',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='客户信息';
+
+-- 3. 床位表
+CREATE TABLE IF NOT EXISTS bed (
+    id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    room        VARCHAR(20)  NOT NULL COMMENT '房间号',
+    bed_num     VARCHAR(20)  NOT NULL COMMENT '床号',
+    status      VARCHAR(20)  NOT NULL DEFAULT '空闲' COMMENT '状态：空闲/占用',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_room_bed (room, bed_num)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='床位';
+
+-- 4. 护理记录表
+CREATE TABLE IF NOT EXISTS nursing_record (
+    id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT       NOT NULL COMMENT '客户ID',
+    content     TEXT                  DEFAULT NULL COMMENT '护理内容',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    operator    VARCHAR(50)           DEFAULT NULL COMMENT '操作人',
+    KEY idx_customer (customer_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='护理记录';
+
+-- 5. 操作日志表
+CREATE TABLE IF NOT EXISTS operation_log (
+    id          BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT                DEFAULT NULL COMMENT '关联客户ID',
+    log_text    TEXT                  DEFAULT NULL COMMENT '日志内容',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    operator    VARCHAR(50)           DEFAULT NULL COMMENT '操作人',
+    KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志';
+
+-- ============================================================
+-- 初始数据
+-- ============================================================
+INSERT INTO sys_user (username, password, name, role) VALUES
+('admin', '123456', '系统管理员', '管理员'),
+('zhang', '123456', '张护士', '健康管家'),
+('li', '123456', '李护工', '护工');
+
+INSERT INTO bed (room, bed_num, status) VALUES
+('101', '01', '空闲'), ('101', '02', '空闲'),
+('102', '01', '空闲'), ('102', '02', '空闲'),
+('103', '01', '空闲'), ('103', '02', '空闲'),
+('104', '01', '空闲'), ('104', '02', '空闲'),
+('105', '01', '空闲'), ('105', '02', '空闲'),
+('201', '01', '空闲'), ('201', '02', '空闲'),
+('202', '01', '空闲'), ('202', '02', '空闲'),
+('203', '01', '空闲'), ('203', '02', '空闲'),
+('204', '01', '空闲'), ('204', '02', '空闲'),
+('205', '01', '空闲'), ('205', '02', '空闲');
+
+INSERT INTO customer (name, age, room, bed, level, status, bed_state, contact, diet) VALUES
+('张三', 80, '301', '01', '一级护理', '入住', '已占', '13800138000', '软烂饭食'),
+('李四', 76, '205', '02', '二级护理', '入住', '已占', '13900139000', '低盐饮食');
+
+UPDATE bed SET status = '占用' WHERE (room, bed_num) IN (('301','01'), ('205','02'));
+
+INSERT INTO nursing_record (customer_id, content, operator) VALUES
+(1, '每日测血压，正常', '张护士'),
+(2, '协助翻身，皮肤完好', '李护工');
+
+INSERT INTO operation_log (customer_id, log_text, operator) VALUES
+(1, '张三办理入住手续，分配房间301-01', '系统管理员'),
+(2, '李四办理入住手续，分配房间205-02', '系统管理员');

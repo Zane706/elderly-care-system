@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>东软颐养中心管理系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft Yahei";
+        }
+        body {
+            display: flex;
+        }
+        /* 左侧侧边栏 */
+        .sidebar {
+            width: 180px;
+            background: #0f4c5c;
+            color: white;
+            padding: 20px 0;
+            height: 100vh;
+        }
+        .sidebar .title {
+            padding: 0 20px 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .sidebar .mode-tip {
+            font-size: 12px;
+            opacity: 0.8;
+            margin: 6px 0 20px;
+        }
+        .sidebar .menu-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .sidebar .menu-item.active {
+            background: #237082;
+        }
+        /* 主内容区 */
+        .main {
+            flex: 1;
+            padding: 24px;
+            background: #f8fcfd;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .page-header h1 {
+            font-size: 22px;
+            color: #0f4c5c;
+        }
+        .header-right {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .user-select {
+            padding: 6px 12px;
+            border: 1px solid #cce5ea;
+            border-radius: 4px;
+            background: white;
+        }
+        .reset-btn {
+            padding: 6px 12px;
+            background: #cce5ea;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .desc-text {
+            color: #555;
+            margin: 10px 0 20px;
+            font-size: 14px;
+        }
+        .tip-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .tip-tag {
+            padding: 4px 10px;
+            background: #e6f4f7;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        .container-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .card-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+        }
+        .stat-card h2 {
+            font-size: 28px;
+            color: #0f4c5c;
+            margin-bottom: 8px;
+        }
+        .stat-card p {
+            font-size: 13px;
+            color: #666;
+        }
+        .table-card {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        td, th {
+            border: 1px solid #eee;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .log-card {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+        }
+        .log-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            color: #444;
+        }
+        .right-desc {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+<!-- 左侧菜单 -->
+<div class="sidebar">
+    <div class="title">
+        <div>颐</div>
+        <div>东软颐养中心管理系统</div>
+        <div class="mode-tip">当前模式：健康管家</div>
+    </div>
+    <div class="menu-item active">总览<br><small>业务链路和当前状态</small></div>
+    <div class="menu-item">入住<br><small>登记、选床、定级</small></div>
+    <div class="menu-item">护理<br><small>新增护理记录</small></div>
+    <div class="menu-item">外出/退住<br><small>审批和释放床位</small></div>
+    <div class="menu-item">代码说明<br><small>功能如何对应代码</small></div>
+</div>
+
+<!-- 主内容区域 -->
+<div class="main">
+    <div class="page-header">
+        <div>
+            <h1>东软颐养中心业务演示</h1>
+            <p class="desc-text">把 “入住 - 护理 - 外出 - 退住” 串成一条可操作的业务线<br>这个页面只保留最需要讲清楚的核心流程，重点展示数据如何跟着业务状态变化。</p>
+            <div class="tip-row">
+                <span class="tip-tag">当前客户：<span th:text="${currCust.name}"></span>，<span th:text="${currCust.age}"></span>岁，房-，<span th:text="${currCust.level}"></span>。</span>
+                <span class="tip-tag">状态：<span th:text="${currCust.status}"></span></span>
+                <span class="tip-tag">床位：<span th:text="${currCust.bedState}"></span></span>
+                <span class="tip-tag">膳食：<span th:text="${currCust.diet}"></span></span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-select">健康管家</div>
+            <button class="reset-btn">重置示例</button>
+        </div>
+    </div>
+
+    <!-- 顶部四张统计卡片（完全动态） -->
+    <div class="card-wrap">
+        <div class="stat-card">
+            <h2 th:text="${liveCustomerCount}"></h2>
+            <p>在住客户</p>
+        </div>
+        <div class="stat-card">
+            <h2 th:text="${freeBedCount}"></h2>
+            <p>空闲床位</p>
+        </div>
+        <div class="stat-card">
+            <h2 th:text="${nursingTotal}"></h2>
+            <p>护理记录</p>
+        </div>
+        <div class="stat-card">
+            <h2>健康管家</h2>
+            <p>系统角色</p>
+        </div>
+    </div>
+
+    <div class="container-row">
+        <!-- 左侧：当前业务状态表格 -->
+        <div class="table-card">
+            <h3>当前业务状态</h3>
+            <p class="desc-text">演示时先讲这块，再切到具体页面。</p>
+            <table>
+                <tr>
+                    <td>客户</td>
+                    <td th:text="${currCust.name}"></td>
+                    <td>入住对象</td>
+                </tr>
+                <tr>
+                    <td>房间 / 床位</td>
+                    <td th:text="${currCust.room}+'-/'+${currCust.bed}"></td>
+                    <td>床位资源</td>
+                </tr>
+                <tr>
+                    <td>护理级别</td>
+                    <td th:text="${currCust.level}"></td>
+                    <td>服务强度</td>
+                </tr>
+                <tr>
+                    <td>状态</td>
+                    <td th:text="${currCust.status}"></td>
+                    <td>是否在住、外出或退住</td>
+                </tr>
+                <tr>
+                    <td>家属联系</td>
+                    <td th:text="${currCust.contact}"></td>
+                    <td>紧急联络</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 右侧：近期日志（循环数据库真实日志） -->
+        <div class="log-card">
+            <h3>近期日志</h3>
+            <p class="desc-text">每次操作都会在这里留一条简短记录。</p>
+            <div th:each="log : ${logList}" class="log-item" th:text="${log.logText}"></div>
+        </div>
+    </div>
+
+    <div style="margin-top:20px" class="right-desc">
+        <h3>每日膳食示例</h3>
+    </div>
+</div>
+</body>
+</html>
