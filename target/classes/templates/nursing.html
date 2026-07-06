@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>护理记录 - 东软颐养中心管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar('nursing')}"></div>
+<div class="main">
+    <div th:replace="~{fragments/header :: header}"></div>
+    <div class="content">
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <input class="search-input" id="customerIdInput" type="number" placeholder="按客户ID筛选.." oninput="loadData(1)" style="width:140px;">
+                <input class="search-input" id="customerSearchInput" type="text" placeholder="按客户姓名搜索.." oninput="loadData(1)" style="width:160px;">
+            </div>
+            <div class="toolbar-right">
+                <button class="btn btn-primary" onclick="showAddModal()">+ 新增记录</button>
+            </div>
+        </div>
+        <table class="data-table">
+            <thead><tr>
+                <th style="width:60px">ID</th>
+                <th>客户ID</th>
+                <th>客户姓名</th>
+                <th>护理内容</th>
+                <th>操作人</th>
+                <th>时间</th>
+                <th style="width:80px">操作</th>
+            </tr></thead>
+            <tbody id="dataTable"></tbody>
+        </table>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 新增护理记录弹窗 -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <h2>新增护理记录</h2>
+        <div class="form-group"><label>选择客户 *</label>
+            <select id="customerSelect" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;">
+                <option value="">-- 请选择客户 --</option>
+            </select>
+        </div>
+        <div class="form-group"><label>护理内容 *</label><textarea id="content" rows="3" placeholder="请输入护理内容"></textarea></div>
+        <div class="form-group"><label>操作人</label><input id="operator" placeholder="自动填充当前用户" readonly style="background:#f5f5f5;"></div>
+        <div class="modal-footer">
+            <button class="btn" style="background:#eee;" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveData()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentPage = 1;
+let customerMap = {};
+let loginUserName = '';
+
+// 获取当前登录用户信息
+async function loadCurrentUser() {
+    try {
+        const resp = await fetch('/api/user/current');
+        const result = await resp.json();
+        if (result.success && result.user) {
+            loginUserName = result.user.name;
+            document.getElementById('operator').value = loginUserName;
+        }
+    } catch (e) {}
+}
+
+// 加载客户列表用于下拉和显示
+async function loadCustomerMap() {
+    const resp = await fetch('/api/customer/all');
+    const result = await resp.json();
+    if (!result.success || !result.data) return;
+    const select = document.getElementById('customerSelect');
+    // 只保留默认选项
+    select.innerHTML = '<option value="">-- 请选择客户 --</option>';
+    result.data.forEach(c => {
+        customerMap[c.id] = c.name;
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name + ' (ID:' + c.id + ', ' + (c.room || '无房间') + ')';
+        select.appendChild(opt);
+    });
+}
+
+async function loadData(page) {
+    currentPage = page || 1;
+    const customerId = document.getElementById('customerIdInput').value;
+    let url = `/api/nursing/list?page=${currentPage}&size=10`;
+    if (customerId) url += `&customerId=${customerId}`;
+    const resp = await fetch(url);
+    const result = await resp.json();
+    if (!result.success) return;
+    renderTable(result.data);
+    renderPagination(result.pages, result.current, result.total);
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById('dataTable');
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无数据</td></tr>';
+        return;
+    }
+    tbody.innerHTML = data.map(r => `
+        <tr>
+            <td>${r.id}</td>
+            <td>${r.customerId}</td>
+            <td>${customerMap[r.customerId] || '-'}</td>
+            <td>${r.content || '-'}</td>
+            <td>${r.operator || '-'}</td>
+            <td style="font-size:12px;color:#888;">${r.createTime || '-'}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="deleteData(${r.id})">删除</button></td>
+        </tr>
+    `).join('');
+}
+
+function renderPagination(totalPages, current, total) {
+    const el = document.getElementById('pagination');
+    let html = '';
+    html += `<a class="${current <= 1 ? 'disabled' : ''}" onclick="loadData(1)">&laquo;</a>`;
+    for (let i = Math.max(1, current-2); i <= Math.min(totalPages, current+2); i++) {
+        html += `<a class="${i === current ? 'active' : ''}" onclick="loadData(${i})">${i}</a>`;
+    }
+    html += `<a class="${current >= totalPages ? 'disabled' : ''}" onclick="loadData(${current+1})">&raquo;</a>`;
+    html += `<span class="page-info">共 ${total} 条</span>`;
+    el.innerHTML = html;
+}
+
+function showAddModal() {
+    document.getElementById('customerSelect').value = '';
+    document.getElementById('content').value = '';
+    if (loginUserName) {
+        document.getElementById('operator').value = loginUserName;
+    }
+    document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+async function saveData() {
+    const customerId = parseInt(document.getElementById('customerSelect').value);
+    const data = {
+        customerId: customerId,
+        content: document.getElementById('content').value,
+        operator: document.getElementById('operator').value || '健康管家'
+    };
+    if (!customerId) return alert('请选择客户');
+    if (!data.content) return alert('护理内容为必填项');
+
+    const resp = await fetch('/api/nursing/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const result = await resp.json();
+    alert(result.message);
+    if (result.success) { closeModal(); loadData(); }
+}
+
+async function deleteData(id) {
+    if (!confirm('确认删除该记录？')) return;
+    const resp = await fetch(`/api/nursing/${id}`, { method: 'DELETE' });
+    const result = await resp.json();
+    alert(result.message);
+    if (result.success) loadData();
+}
+
+loadCurrentUser();
+loadCustomerMap();
+loadData(1);
+</script>
+</body>
+</html>

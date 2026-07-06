@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>操作日志 - 东软颐养中心管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar('log')}"></div>
+<div class="main">
+    <div th:replace="~{fragments/header :: header}"></div>
+    <div class="content">
+        <table class="data-table">
+            <thead><tr>
+                <th style="width:60px">ID</th>
+                <th>客户ID</th>
+                <th>日志内容</th>
+                <th>操作人</th>
+                <th>操作时间</th>
+            </tr></thead>
+            <tbody id="dataTable"></tbody>
+        </table>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<script>
+let currentPage = 1;
+
+async function loadData(page) {
+    currentPage = page || 1;
+    const resp = await fetch(`/api/log/list?page=${currentPage}&size=15`);
+    const result = await resp.json();
+    if (!result.success) return;
+    const tbody = document.getElementById('dataTable');
+    if (!result.data || result.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无日志</td></tr>';
+        return;
+    }
+    tbody.innerHTML = result.data.map(log => `
+        <tr>
+            <td>${log.id}</td>
+            <td>${log.customerId || '-'}</td>
+            <td>${log.logText || '-'}</td>
+            <td>${log.operator || '-'}</td>
+            <td style="font-size:12px;color:#888;">${log.createTime || '-'}</td>
+        </tr>
+    `).join('');
+    const pagination = document.getElementById('pagination');
+    let html = "";
+    html += `<a class="${result.current <= 1 ? 'disabled' : ''}" onclick="loadData(1)">&laquo;</a>`;
+    for (let i = Math.max(1, result.current-2); i <= Math.min(result.pages, result.current+2); i++) {
+        html += `<a class="${i === result.current ? 'active' : ''}" onclick="loadData(${i})">${i}</a>`;
+    }
+    html += `<a class="${result.current >= result.pages ? 'disabled' : ''}" onclick="loadData(${result.current+1})">&raquo;</a>`;
+    html += `<span class="page-info">共 ${result.total} 条</span>`;
+    pagination.innerHTML = html;
+}
+
+loadData(1);
+</script>
+</body>
+</html>
+

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/bed")
@@ -37,7 +38,6 @@ public class BedController {
                 .eq(Customer::getStatus, "入住")
                 .list();
 
-        // Build a map: room+bedNum -> customer name
         Map<String, String> occupantMap = new HashMap<>();
         for (Customer c : liveCustomers) {
             if (c.getRoom() != null && c.getBed() != null) {
@@ -70,6 +70,31 @@ public class BedController {
         return result;
     }
 
+    /**
+     * 按房间分组统计
+     */
+    @GetMapping("/rooms")
+    public Map<String, Object> rooms() {
+        Map<String, Object> result = new HashMap<>();
+        List<Bed> beds = bedService.list();
+        Map<String, List<Bed>> roomMap = beds.stream().collect(Collectors.groupingBy(Bed::getRoom));
+
+        List<Map<String, Object>> roomList = new ArrayList<>();
+        for (Map.Entry<String, List<Bed>> entry : roomMap.entrySet()) {
+            Map<String, Object> room = new HashMap<>();
+            room.put("room", entry.getKey());
+            room.put("total", entry.getValue().size());
+            room.put("free", entry.getValue().stream().filter(b -> "空闲".equals(b.getStatus())).count());
+            room.put("occupied", entry.getValue().stream().filter(b -> "占用".equals(b.getStatus())).count());
+            roomList.add(room);
+        }
+        roomList.sort((a, b) -> a.get("room").toString().compareTo(b.get("room").toString()));
+
+        result.put("success", true);
+        result.put("data", roomList);
+        return result;
+    }
+
     @PostMapping("/add")
     public Map<String, Object> add(@RequestBody Bed bed) {
         Map<String, Object> result = new HashMap<>();
@@ -88,12 +113,57 @@ public class BedController {
         return result;
     }
 
+    /**
+     * 删除单个床位（需检查是否被占用）
+     */
     @DeleteMapping("/{id}")
     public Map<String, Object> delete(@PathVariable Long id) {
         Map<String, Object> result = new HashMap<>();
+        Bed bed = bedService.getById(id);
+        if (bed == null) {
+            result.put("success", false);
+            result.put("message", "床位不存在");
+            return result;
+        }
+        if ("占用".equals(bed.getStatus())) {
+            Customer customer = customerService.lambdaQuery()
+                    .eq(Customer::getStatus, "入住")
+                    .eq(Customer::getRoom, bed.getRoom())
+                    .eq(Customer::getBed, bed.getBedNum())
+                    .one();
+            String custName = customer != null ? customer.getName() : "未知";
+            result.put("success", false);
+            result.put("message", "该床位已被「" + custName + "」占用，不能删除");
+            return result;
+        }
         boolean removed = bedService.removeById(id);
         result.put("success", removed);
         result.put("message", removed ? "删除成功" : "删除失败");
+        return result;
+    }
+
+    /**
+     * 删除整个房间的所有床位（需检查是否有床位被占用）
+     */
+    @DeleteMapping("/room/{room}")
+    public Map<String, Object> deleteRoom(@PathVariable String room) {
+        Map<String, Object> result = new HashMap<>();
+        List<Bed> beds = bedService.lambdaQuery().eq(Bed::getRoom, room).list();
+        if (beds.isEmpty()) {
+            result.put("success", false);
+            result.put("message", "房间「" + room + "」不存在");
+            return result;
+        }
+        List<Bed> occupied = beds.stream().filter(b -> "占用".equals(b.getStatus())).collect(Collectors.toList());
+        if (!occupied.isEmpty()) {
+            List<String> bedNums = occupied.stream().map(Bed::getBedNum).collect(Collectors.toList());
+            result.put("success", false);
+            result.put("message", "房间「" + room + "」中床位 " + String.join(", ", bedNums) + " 被占用，不能删除");
+            return result;
+        }
+        boolean removed = bedService.remove(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Bed>().eq(Bed::getRoom, room));
+        result.put("success", removed);
+        result.put("message", removed ? "房间「" + room + "」及所有床位已删除" : "删除失败");
         return result;
     }
 }

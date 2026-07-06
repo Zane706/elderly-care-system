@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理 - 东软颐养中心管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar('user')}"></div>
+<div class="main">
+    <div th:replace="~{fragments/header :: header}"></div>
+    <div class="content">
+        <table class="data-table">
+            <thead><tr>
+                <th style="width:60px">ID</th>
+                <th>账号</th>
+                <th>姓名</th>
+                <th>角色</th>
+                <th>创建时间</th>
+            </tr></thead>
+            <tbody id="dataTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+async function loadData() {
+    const resp = await fetch('/api/user/list');
+    const result = await resp.json();
+    if (!result.success) return;
+    const tbody = document.getElementById('dataTable');
+    if (!result.data || result.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+        return;
+    }
+    tbody.innerHTML = result.data.map(u => `
+        <tr>
+            <td>${u.id}</td>
+            <td>${u.username}</td>
+            <td>${u.name}</td>
+            <td><span class="status-tag status-in">${u.role}</span></td>
+            <td style="font-size:12px;color:#888;">${u.createTime || '-'}</td>
+        </tr>
+    `).join('');
+}
+
+loadData();
+</script>
+</body>
+</html>
+
