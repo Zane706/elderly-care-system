@@ -39,9 +39,11 @@ public class BedController {
                 .list();
 
         Map<String, String> occupantMap = new HashMap<>();
+        Map<String, String> healthMap = new HashMap<>();
         for (Customer c : liveCustomers) {
             if (c.getRoom() != null && c.getBed() != null) {
                 occupantMap.put(c.getRoom() + "-" + c.getBed(), c.getName());
+                healthMap.put(c.getRoom() + "-" + c.getBed(), c.getHealthStatus());
             }
         }
 
@@ -54,6 +56,7 @@ public class BedController {
             item.put("status", bed.getStatus());
             String key = bed.getRoom() + "-" + bed.getBedNum();
             item.put("customerName", occupantMap.getOrDefault(key, ""));
+            item.put("healthStatus", healthMap.getOrDefault(key, ""));
             bedList.add(item);
         }
 
