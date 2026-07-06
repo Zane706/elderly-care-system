@@ -109,7 +109,7 @@ function renderTable(data) {
         <tr>
             <td>${r.id}</td>
             <td>${r.customerId}</td>
-            <td>${customerMap[r.customerId] || '-'}</td>
+            <td>${customerMap ? (customerMap[r.customerId] || '-') : '-'}</td>
             <td>${r.content || '-'}</td>
             <td>${r.operator || '-'}</td>
             <td style="font-size:12px;color:#888;">${r.createTime || '-'}</td>
@@ -165,9 +165,11 @@ async function deleteData(id) {
     if (result.success) loadData();
 }
 
-loadCurrentUser();
-loadCustomerMap();
-loadData(1);
+(async function init() {
+    await loadCurrentUser();
+    await loadCustomerMap();
+    loadData(1);
+})();
 </script>
 </body>
 </html>

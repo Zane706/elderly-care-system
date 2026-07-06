@@ -2,6 +2,7 @@ package com.neusoft.carecenter.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -44,7 +45,13 @@ public class Customer {
     /** 家属联系方式 */
     private String contact;
 
-    /** 饮食要求 */
+    /** 膳食分类ID */
+    private Long dietTypeId;
+
+    @TableField(exist = false)
+    private String dietName;
+
+    /** 饮食要求备注 */
     private String diet;
 
     /** 健康状态：良好/一般/慢性病/需监护/病危 */

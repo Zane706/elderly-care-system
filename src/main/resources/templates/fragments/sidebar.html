@@ -24,7 +24,11 @@
             <span class="menu-icon">📋</span>
             <span class="menu-text">护理记录</span>
         </a>
-        <a th:attr="class=${activePage == 'user' ? 'menu-item active' : 'menu-item'}" href="/user">
+                <a th:attr="class=${activePage == 'diet' ? 'menu-item active' : 'menu-item'}" href="/diet">
+            <span class="menu-icon">🥗</span>
+            <span class="menu-text">膳食管理</span>
+        </a>
+<a th:attr="class=${activePage == 'user' ? 'menu-item active' : 'menu-item'}" href="/user">
             <span class="menu-icon">👤</span>
             <span class="menu-text">用户管理</span>
         </a>

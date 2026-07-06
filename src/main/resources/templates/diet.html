@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>膳食管理 - 东软颐养中心管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        .diet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+        .diet-card {
+            background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md);
+            padding: 18px; box-shadow: var(--shadow-sm); transition: all 0.2s; position: relative;
+        }
+        .diet-card:hover { box-shadow: var(--shadow-md); }
+        .diet-card .diet-icon { font-size: 28px; margin-bottom: 8px; }
+        .diet-card .diet-name { font-size: 16px; font-weight: 600; color: var(--teal-800); }
+        .diet-card .diet-desc { font-size: 13px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
+        .diet-card .diet-suitable { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+        .diet-card .diet-actions {
+            position: absolute; top: 10px; right: 10px; display: flex; gap: 4px;
+            opacity: 0; transition: opacity 0.15s;
+        }
+        .diet-card:hover .diet-actions { opacity: 1; }
+        .diet-count { font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar('diet')}"></div>
+<div class="main">
+    <div th:replace="~{fragments/header :: header}"></div>
+    <div class="content">
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <span style="font-size:14px;color:var(--text-secondary);">共 <strong style="color:var(--teal-700);" id="totalCount">0</strong> 种膳食分类</span>
+            </div>
+            <div class="toolbar-right">
+                <button class="btn btn-primary" onclick="showAddModal()">+ 新增分类</button>
+            </div>
+        </div>
+        <div class="diet-grid" id="dietGrid"></div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal" style="width:520px;">
+        <h2 id="modalTitle">新增膳食分类</h2>
+        <input type="hidden" id="editId">
+        <div class="form-group"><label>分类名称 *</label><input id="name" placeholder="如：低盐饮食"></div>
+        <div class="form-group"><label>说明描述</label>
+            <textarea id="description" rows="2" placeholder="如：控制钠盐摄入，每日食盐不超过3g"></textarea>
+        </div>
+        <div class="form-group"><label>适用人群</label>
+            <input id="suitableFor" placeholder="如：高血压患者、肾病患者">
+        </div>
+        <div class="form-group"><label>排序</label>
+            <input id="sortOrder" type="number" placeholder="数字越小越靠前" value="0">
+        </div>
+        <div class="modal-footer">
+            <button class="btn" style="background:#eee;" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveData()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadData() {
+    const resp = await fetch('/api/diet/list');
+    const result = await resp.json();
+    if (!result.success) return;
+    const data = result.data || [];
+    document.getElementById('totalCount').textContent = data.length;
+    const icons = ['🥣','🥗','🥛','🍚','🧂','🍎','🥩','🥬','🍜','🥘','🧁','🍵'];
+    document.getElementById('dietGrid').innerHTML = data.map((d, i) => `
+        <div class="diet-card">
+            <div class="diet-actions">
+                <button class="btn btn-sm btn-primary" onclick="editData(${d.id})">编辑</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteData(${d.id})">删除</button>
+            </div>
+            <div class="diet-icon">${icons[i % icons.length]}</div>
+            <div class="diet-name">${d.name}</div>
+            <div class="diet-desc">${d.description || '暂无说明'}</div>
+            <div class="diet-suitable">👥 适用：${d.suitableFor || '无特殊限制'}</div>
+        </div>
+    `).join('');
+}
+
+function showAddModal() {
+    document.getElementById('modalTitle').textContent = '新增膳食分类';
+    document.getElementById('editId').value = '';
+    document.getElementById('name').value = '';
+    document.getElementById('description').value = '';
+    document.getElementById('suitableFor').value = '';
+    document.getElementById('sortOrder').value = '0';
+    document.getElementById('modal').classList.add('show');
+}
+
+async function editData(id) {
+    const resp = await fetch('/api/diet/list');
+    const result = await resp.json();
+    const d = (result.data || []).find(x => x.id === id);
+    if (!d) return;
+    document.getElementById('modalTitle').textContent = '编辑膳食分类';
+    document.getElementById('editId').value = d.id;
+    document.getElementById('name').value = d.name || '';
+    document.getElementById('description').value = d.description || '';
+    document.getElementById('suitableFor').value = d.suitableFor || '';
+    document.getElementById('sortOrder').value = d.sortOrder || '0';
+    document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+async function saveData() {
+    const id = document.getElementById('editId').value;
+    const data = {
+        name: document.getElementById('name').value,
+        description: document.getElementById('description').value || null,
+        suitableFor: document.getElementById('suitableFor').value || null,
+        sortOrder: parseInt(document.getElementById('sortOrder').value) || 0
+    };
+    if (!data.name) return alert('名称为必填项');
+    const url = id ? '/api/diet/update' : '/api/diet/add';
+    const method = id ? 'PUT' : 'POST';
+    if (id) data.id = parseInt(id);
+    const resp = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const json = await resp.json();
+    alert(json.message);
+    if (json.success) { closeModal(); loadData(); }
+}
+
+async function deleteData(id) {
+    if (!confirm('确认删除该膳食分类？')) return;
+    const resp = await fetch(`/api/diet/${id}`, { method: 'DELETE' });
+    const result = await resp.json();
+    alert(result.message);
+    if (result.success) loadData();
+}
+
+loadData();
+</script>
+</body>
+</html>

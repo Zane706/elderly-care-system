@@ -46,6 +46,7 @@
                 <th>房间/床位</th>
                 <th>护理级别</th>
                 <th>健康状态</th>
+                <th>膳食分类</th>
                 <th>状态</th>
                 <th>联系电话</th>
                 <th style="width:100px">操作</th>
@@ -110,7 +111,11 @@
                         <option>良好</option><option>一般</option><option>慢性病</option><option>需监护</option><option>病危</option>
                     </select>
                 </div>
-                <div class="form-group"><label>饮食要求</label><input id="diet" placeholder="如：低盐饮食"></div>
+                <div class="form-group"><label>膳食分类</label>
+                    <select id="dietTypeId">
+                        <option value="">-- 请选择 --</option>
+                    </select>
+                </div>
             </div>
             <div class="form-group"><label>既往病史</label>
                 <textarea id="medicalHistory" rows="2" placeholder="如：高血压、糖尿病等"></textarea>
@@ -118,6 +123,7 @@
             <div class="form-group"><label>过敏史</label>
                 <input id="allergies" placeholder="如：青霉素过敏、花粉过敏等">
             </div>
+            <div class="form-group"><label>饮食要求备注</label><input id="diet" placeholder="如：具体的饮食注意事项"></div>
         </div>
 
         <!-- 联系信息 -->
@@ -169,7 +175,7 @@ function healthTag(status) {
 function renderTable(data) {
     const tbody = document.getElementById('dataTable');
     if (!data || data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="empty">暂无数据</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="empty">暂无数据</td></tr>';
         return;
     }
     allCustomers = data;
@@ -182,6 +188,7 @@ function renderTable(data) {
             <td>${c.room || '-'} / ${c.bed || '-'}</td>
             <td>${c.level || '-'}</td>
             <td>${c.healthStatus ? healthTag(c.healthStatus) : '-'}</td>
+            <td>${c.dietName || '-'}</td>
             <td><span class="status-tag status-${c.status === '入住' ? 'in' : c.status === '外出' ? 'out' : 'leave'}">${c.status}</span></td>
             <td>${c.contact || '-'}</td>
             <td>
@@ -211,6 +218,15 @@ async function loadFreeBeds() {
     return result.data;
 }
 
+let dietTypeList = [];
+
+async function loadDietTypes() {
+    const resp = await fetch('/api/diet/list');
+    const result = await resp.json();
+    if (!result.success) return;
+    dietTypeList = result.data || [];
+}
+
 function resetForm() {
     const fields = ['editId','name','age','birthDate','idCard','admissionDate','contact','diet',
                     'medicalHistory','allergies','emergencyContact','emergencyPhone','notes'];
@@ -219,6 +235,16 @@ function resetForm() {
     document.getElementById('level').value = '二级护理';
     document.getElementById('status').value = '入住';
     document.getElementById('healthStatus').value = '良好';
+    // 填充膳食分类下拉
+    const dietSel = document.getElementById('dietTypeId');
+    dietSel.innerHTML = '<option value="">-- 请选择 --</option>';
+    dietTypeList.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        dietSel.appendChild(opt);
+    });
+    dietSel.value = '';
 }
 
 async function showAddModal() {
@@ -256,6 +282,16 @@ async function editData(id) {
     document.getElementById('level').value = c.level || '二级护理';
     document.getElementById('status').value = c.status || '入住';
     document.getElementById('healthStatus').value = c.healthStatus || '良好';
+    // 填充膳食分类下拉
+    const dietSel2 = document.getElementById('dietTypeId');
+    dietSel2.innerHTML = '<option value="">-- 请选择 --</option>';
+    dietTypeList.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        dietSel2.appendChild(opt);
+    });
+    dietSel2.value = c.dietTypeId || '';
     document.getElementById('diet').value = c.diet || '';
     document.getElementById('contact').value = c.contact || '';
     document.getElementById('medicalHistory').value = c.medicalHistory || '';
@@ -304,6 +340,7 @@ async function saveData() {
         admissionDate: document.getElementById('admissionDate').value || null,
         level: document.getElementById('level').value,
         status: document.getElementById('status').value,
+        dietTypeId: parseInt(document.getElementById('dietTypeId').value) || null,
         healthStatus: document.getElementById('healthStatus').value,
         diet: document.getElementById('diet').value || null,
         contact: document.getElementById('contact').value || null,
@@ -333,7 +370,10 @@ async function deleteData(id) {
     if (result.success) loadData();
 }
 
-loadData(1);
+(async function init() {
+    await loadDietTypes();
+    loadData(1);
+})();
 </script>
 </body>
 </html>

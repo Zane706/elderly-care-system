@@ -3,7 +3,9 @@ package com.neusoft.carecenter.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.neusoft.carecenter.entity.Customer;
+import com.neusoft.carecenter.entity.DietType;
 import com.neusoft.carecenter.service.CustomerService;
+import com.neusoft.carecenter.service.DietTypeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +19,9 @@ public class CustomerController {
 
     @Autowired
     private CustomerService customerService;
+
+    @Autowired
+    private DietTypeService dietTypeService;
 
     @GetMapping("/list")
     public Map<String, Object> list(
@@ -32,6 +37,16 @@ public class CustomerController {
         }
         wrapper.orderByDesc(Customer::getId);
         Page<Customer> pageResult = customerService.page(p, wrapper);
+
+        // 填充膳食分类名称
+        Map<Long, String> dietNameMap = new HashMap<>();
+        dietTypeService.list().forEach(dt -> dietNameMap.put(dt.getId(), dt.getName()));
+        for (Customer c : pageResult.getRecords()) {
+            if (c.getDietTypeId() != null) {
+                c.setDietName(dietNameMap.get(c.getDietTypeId()));
+            }
+        }
+
         result.put("success", true);
         result.put("data", pageResult.getRecords());
         result.put("total", pageResult.getTotal());
@@ -53,6 +68,10 @@ public class CustomerController {
         Map<String, Object> result = new HashMap<>();
         Customer customer = customerService.getById(id);
         if (customer != null) {
+            if (customer.getDietTypeId() != null) {
+                DietType dt = dietTypeService.getById(customer.getDietTypeId());
+                customer.setDietName(dt != null ? dt.getName() : null);
+            }
             result.put("success", true);
             result.put("data", customer);
         } else {

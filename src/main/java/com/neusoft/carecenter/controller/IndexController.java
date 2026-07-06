@@ -113,6 +113,16 @@ public class IndexController {
         return "user";
     }
 
+        @GetMapping("/diet")
+    public String dietPage(HttpSession session, Model model) {
+        if (!checkLogin(session)) {
+            return "redirect:/login";
+        }
+        model.addAttribute("currentPage", "diet");
+        model.addAttribute("loginUser", session.getAttribute("loginUser"));
+        return "diet";
+    }
+
     @GetMapping("/log")
     public String logPage(HttpSession session, Model model) {
         if (!checkLogin(session)) {
