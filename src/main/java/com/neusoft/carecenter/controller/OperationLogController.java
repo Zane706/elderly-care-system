@@ -2,7 +2,9 @@ package com.neusoft.carecenter.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.neusoft.carecenter.entity.Customer;
 import com.neusoft.carecenter.entity.OperationLog;
+import com.neusoft.carecenter.service.CustomerService;
 import com.neusoft.carecenter.service.OperationLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,9 @@ import java.util.Map;
 public class OperationLogController {
     @Autowired
     private OperationLogService logService;
+
+    @Autowired
+    private CustomerService customerService;
 
     @GetMapping("/list")
     public Map<String, Object> list(
@@ -41,6 +46,29 @@ public class OperationLogController {
                 .orderByDesc(OperationLog::getId)
                 .last("limit 10")
                 .list());
+        return result;
+    }
+
+    @GetMapping("/detail/{id}")
+    public Map<String, Object> detail(@PathVariable Long id) {
+        Map<String, Object> result = new HashMap<>();
+        OperationLog log = logService.getById(id);
+        if (log == null) {
+            result.put("success", false);
+            result.put("message", "日志不存在");
+            return result;
+        }
+        result.put("success", true);
+        result.put("data", log);
+        if (log.getCustomerId() != null) {
+            Customer customer = customerService.getById(log.getCustomerId());
+            if (customer != null) {
+                result.put("customerName", customer.getName());
+                result.put("customerRoom", customer.getRoom());
+                result.put("customerBed", customer.getBed());
+                result.put("customerStatus", customer.getStatus());
+            }
+        }
         return result;
     }
 }
