@@ -10,12 +10,14 @@ com\neusoft\carecenter\mapper\NursingRecordMapper.class
 com\neusoft\carecenter\service\impl\CustomerServiceImpl.class
 com\neusoft\carecenter\controller\IndexController.class
 com\neusoft\carecenter\service\BedService.class
+com\neusoft\carecenter\mapper\DietTypeMapper.class
 com\neusoft\carecenter\service\OperationLogService.class
 com\neusoft\carecenter\controller\CustomerController.class
 com\neusoft\carecenter\mapper\CustomerMapper.class
 com\neusoft\carecenter\service\CustomerService.class
 com\neusoft\carecenter\service\SysUserService.class
 com\neusoft\carecenter\controller\BedController.class
+com\neusoft\carecenter\service\impl\DietTypeServiceImpl.class
 com\neusoft\carecenter\controller\OperationLogController.class
 com\neusoft\carecenter\controller\SysUserController.class
 com\neusoft\carecenter\service\impl\BedServiceImpl.class
