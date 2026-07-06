@@ -9,8 +9,8 @@ elderly-care-system/
 ├── elderly-care-system.iml
 ├── src/
 │   └── main/
-│       ├── java/com/neusoft/elderlycaresystem/
-│       │   ├── ElderlyCareSystemApplication.java    # 启动类 + MyBatis-Plus分页插件
+│       ├── java/com/neusoft/carecenter/
+│       │   ├── CareCenterApplication.java    # 启动类 + MyBatis-Plus分页插件
 │       │   ├── controller/                          # 控制器层
 │       │   │   ├── IndexController.java             # 首页仪表盘（Thymeleaf）
 │       │   │   ├── CustomerController.java          # 客户 CRUD（REST）
@@ -41,20 +41,20 @@ elderly-care-system/
 
 > 备份日期: 2026-07-02
 
-> 本项目为 Spring Boot 养老院管理系统（静态版本）
+> 本项目为 Spring Boot 东软颐养中心管理系统（静态版本）
 
 
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\controller\BedController.java
+## src\main\java\com\neusoft\carecenter\controller\BedController.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.controller;
+package com.neusoft.carecenter.controller;
 
-import com.neusoft.elderlycaresystem.entity.Bed;
-import com.neusoft.elderlycaresystem.service.BedService;
+import com.neusoft.carecenter.entity.Bed;
+import com.neusoft.carecenter.service.BedService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -82,14 +82,14 @@ public class BedController {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\controller\CustomerController.java
+## src\main\java\com\neusoft\carecenter\controller\CustomerController.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.controller;
+package com.neusoft.carecenter.controller;
 
-import com.neusoft.elderlycaresystem.entity.Customer;
-import com.neusoft.elderlycaresystem.mapper.CustomerMapper;
+import com.neusoft.carecenter.entity.Customer;
+import com.neusoft.carecenter.mapper.CustomerMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -157,20 +157,20 @@ public class CustomerController {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\controller\IndexController.java
+## src\main\java\com\neusoft\carecenter\controller\IndexController.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.controller;
+package com.neusoft.carecenter.controller;
 
-import com.neusoft.elderlycaresystem.entity.Bed;
-import com.neusoft.elderlycaresystem.entity.Customer;
-import com.neusoft.elderlycaresystem.entity.NursingRecord;
-import com.neusoft.elderlycaresystem.entity.OperationLog;
-import com.neusoft.elderlycaresystem.service.BedService;
-import com.neusoft.elderlycaresystem.service.CustomerService;
-import com.neusoft.elderlycaresystem.service.NursingRecordService;
-import com.neusoft.elderlycaresystem.service.OperationLogService;
+import com.neusoft.carecenter.entity.Bed;
+import com.neusoft.carecenter.entity.Customer;
+import com.neusoft.carecenter.entity.NursingRecord;
+import com.neusoft.carecenter.entity.OperationLog;
+import com.neusoft.carecenter.service.BedService;
+import com.neusoft.carecenter.service.CustomerService;
+import com.neusoft.carecenter.service.NursingRecordService;
+import com.neusoft.carecenter.service.OperationLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -225,14 +225,14 @@ public class IndexController {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\controller\NursingRecordController.java
+## src\main\java\com\neusoft\carecenter\controller\NursingRecordController.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.controller;
+package com.neusoft.carecenter.controller;
 
-import com.neusoft.elderlycaresystem.entity.NursingRecord;
-import com.neusoft.elderlycaresystem.service.NursingRecordService;
+import com.neusoft.carecenter.entity.NursingRecord;
+import com.neusoft.carecenter.service.NursingRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -262,14 +262,14 @@ public class NursingRecordController {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\controller\OperationLogController.java
+## src\main\java\com\neusoft\carecenter\controller\OperationLogController.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.controller;
+package com.neusoft.carecenter.controller;
 
-import com.neusoft.elderlycaresystem.entity.OperationLog;
-import com.neusoft.elderlycaresystem.service.OperationLogService;
+import com.neusoft.carecenter.entity.OperationLog;
+import com.neusoft.carecenter.service.OperationLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -292,14 +292,14 @@ public class OperationLogController {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\controller\SysUserController.java
+## src\main\java\com\neusoft\carecenter\controller\SysUserController.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.controller;
+package com.neusoft.carecenter.controller;
 
-import com.neusoft.elderlycaresystem.entity.SysUser;
-import com.neusoft.elderlycaresystem.service.SysUserService;
+import com.neusoft.carecenter.entity.SysUser;
+import com.neusoft.carecenter.service.SysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -329,11 +329,11 @@ public class SysUserController {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\entity\Bed.java
+## src\main\java\com\neusoft\carecenter\entity\Bed.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.entity;
+package com.neusoft.carecenter.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -353,11 +353,11 @@ public class Bed {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\entity\Customer.java
+## src\main\java\com\neusoft\carecenter\entity\Customer.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.entity;
+package com.neusoft.carecenter.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -391,11 +391,11 @@ public class Customer {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\entity\NursingRecord.java
+## src\main\java\com\neusoft\carecenter\entity\NursingRecord.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.entity;
+package com.neusoft.carecenter.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -415,11 +415,11 @@ public class NursingRecord {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\entity\OperationLog.java
+## src\main\java\com\neusoft\carecenter\entity\OperationLog.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.entity;
+package com.neusoft.carecenter.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -439,11 +439,11 @@ public class OperationLog {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\entity\SysUser.java
+## src\main\java\com\neusoft\carecenter\entity\SysUser.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.entity;
+package com.neusoft.carecenter.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -464,14 +464,14 @@ public class SysUser {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\mapper\BedMapper.java
+## src\main\java\com\neusoft\carecenter\mapper\BedMapper.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.mapper;
+package com.neusoft.carecenter.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.neusoft.elderlycaresystem.entity.Bed;
+import com.neusoft.carecenter.entity.Bed;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -481,14 +481,14 @@ public interface BedMapper extends BaseMapper<Bed> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\mapper\CustomerMapper.java
+## src\main\java\com\neusoft\carecenter\mapper\CustomerMapper.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.mapper;
+package com.neusoft.carecenter.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.neusoft.elderlycaresystem.entity.Customer;
+import com.neusoft.carecenter.entity.Customer;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -499,14 +499,14 @@ public interface CustomerMapper extends BaseMapper<Customer> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\mapper\NursingRecordMapper.java
+## src\main\java\com\neusoft\carecenter\mapper\NursingRecordMapper.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.mapper;
+package com.neusoft.carecenter.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.neusoft.elderlycaresystem.entity.NursingRecord;
+import com.neusoft.carecenter.entity.NursingRecord;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -516,14 +516,14 @@ public interface NursingRecordMapper extends BaseMapper<NursingRecord> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\mapper\OperationLogMapper.java
+## src\main\java\com\neusoft\carecenter\mapper\OperationLogMapper.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.mapper;
+package com.neusoft.carecenter.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.neusoft.elderlycaresystem.entity.OperationLog;
+import com.neusoft.carecenter.entity.OperationLog;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -533,14 +533,14 @@ public interface OperationLogMapper extends BaseMapper<OperationLog> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\mapper\SysUserMapper.java
+## src\main\java\com\neusoft\carecenter\mapper\SysUserMapper.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.mapper;
+package com.neusoft.carecenter.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.neusoft.elderlycaresystem.entity.SysUser;
+import com.neusoft.carecenter.entity.SysUser;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -550,16 +550,16 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\impl\BedServiceImpl.java
+## src\main\java\com\neusoft\carecenter\service\impl\BedServiceImpl.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service.impl;
+package com.neusoft.carecenter.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.neusoft.elderlycaresystem.entity.Bed;
-import com.neusoft.elderlycaresystem.mapper.BedMapper;
-import com.neusoft.elderlycaresystem.service.BedService;
+import com.neusoft.carecenter.entity.Bed;
+import com.neusoft.carecenter.mapper.BedMapper;
+import com.neusoft.carecenter.service.BedService;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -569,16 +569,16 @@ public class BedServiceImpl extends ServiceImpl<BedMapper, Bed> implements BedSe
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\impl\CustomerServiceImpl.java
+## src\main\java\com\neusoft\carecenter\service\impl\CustomerServiceImpl.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service.impl;
+package com.neusoft.carecenter.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.neusoft.elderlycaresystem.entity.Customer;
-import com.neusoft.elderlycaresystem.mapper.CustomerMapper;
-import com.neusoft.elderlycaresystem.service.CustomerService;
+import com.neusoft.carecenter.entity.Customer;
+import com.neusoft.carecenter.mapper.CustomerMapper;
+import com.neusoft.carecenter.service.CustomerService;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -590,16 +590,16 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer>
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\impl\NursingRecordServiceImpl.java
+## src\main\java\com\neusoft\carecenter\service\impl\NursingRecordServiceImpl.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service.impl;
+package com.neusoft.carecenter.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.neusoft.elderlycaresystem.entity.NursingRecord;
-import com.neusoft.elderlycaresystem.mapper.NursingRecordMapper;
-import com.neusoft.elderlycaresystem.service.NursingRecordService;
+import com.neusoft.carecenter.entity.NursingRecord;
+import com.neusoft.carecenter.mapper.NursingRecordMapper;
+import com.neusoft.carecenter.service.NursingRecordService;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -609,16 +609,16 @@ public class NursingRecordServiceImpl extends ServiceImpl<NursingRecordMapper, N
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\impl\OperationLogServiceImpl.java
+## src\main\java\com\neusoft\carecenter\service\impl\OperationLogServiceImpl.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service.impl;
+package com.neusoft.carecenter.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.neusoft.elderlycaresystem.entity.OperationLog;
-import com.neusoft.elderlycaresystem.mapper.OperationLogMapper;
-import com.neusoft.elderlycaresystem.service.OperationLogService;
+import com.neusoft.carecenter.entity.OperationLog;
+import com.neusoft.carecenter.mapper.OperationLogMapper;
+import com.neusoft.carecenter.service.OperationLogService;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -628,16 +628,16 @@ public class OperationLogServiceImpl extends ServiceImpl<OperationLogMapper, Ope
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\impl\SysUserServiceImpl.java
+## src\main\java\com\neusoft\carecenter\service\impl\SysUserServiceImpl.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service.impl;
+package com.neusoft.carecenter.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.neusoft.elderlycaresystem.entity.SysUser;
-import com.neusoft.elderlycaresystem.mapper.SysUserMapper;
-import com.neusoft.elderlycaresystem.service.SysUserService;
+import com.neusoft.carecenter.entity.SysUser;
+import com.neusoft.carecenter.mapper.SysUserMapper;
+import com.neusoft.carecenter.service.SysUserService;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -647,14 +647,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\BedService.java
+## src\main\java\com\neusoft\carecenter\service\BedService.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service;
+package com.neusoft.carecenter.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.neusoft.elderlycaresystem.entity.Bed;
+import com.neusoft.carecenter.entity.Bed;
 
 public interface BedService extends IService<Bed> {
 }
@@ -662,14 +662,14 @@ public interface BedService extends IService<Bed> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\CustomerService.java
+## src\main\java\com\neusoft\carecenter\service\CustomerService.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service;
+package com.neusoft.carecenter.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.neusoft.elderlycaresystem.entity.Customer;
+import com.neusoft.carecenter.entity.Customer;
 
 public interface CustomerService extends IService<Customer> {
 }
@@ -677,14 +677,14 @@ public interface CustomerService extends IService<Customer> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\NursingRecordService.java
+## src\main\java\com\neusoft\carecenter\service\NursingRecordService.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service;
+package com.neusoft.carecenter.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.neusoft.elderlycaresystem.entity.NursingRecord;
+import com.neusoft.carecenter.entity.NursingRecord;
 
 public interface NursingRecordService extends IService<NursingRecord> {
 }
@@ -692,14 +692,14 @@ public interface NursingRecordService extends IService<NursingRecord> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\OperationLogService.java
+## src\main\java\com\neusoft\carecenter\service\OperationLogService.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service;
+package com.neusoft.carecenter.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.neusoft.elderlycaresystem.entity.OperationLog;
+import com.neusoft.carecenter.entity.OperationLog;
 
 public interface OperationLogService extends IService<OperationLog> {
 }
@@ -707,14 +707,14 @@ public interface OperationLogService extends IService<OperationLog> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\service\SysUserService.java
+## src\main\java\com\neusoft\carecenter\service\SysUserService.java
 
 ``java
 
-package com.neusoft.elderlycaresystem.service;
+package com.neusoft.carecenter.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.neusoft.elderlycaresystem.entity.SysUser;
+import com.neusoft.carecenter.entity.SysUser;
 
 public interface SysUserService extends IService<SysUser> {
 }
@@ -722,11 +722,11 @@ public interface SysUserService extends IService<SysUser> {
 
 ---
 
-## src\main\java\com\neusoft\elderlycaresystem\ElderlyCareSystemApplication.java
+## src\main\java\com\neusoft\carecenter\CareCenterApplication.java
 
 ``java
 
-package com.neusoft.elderlycaresystem;
+package com.neusoft.carecenter;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
@@ -739,10 +739,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 
 @SpringBootApplication
-@MapperScan("com.neusoft.elderlycaresystem.mapper")
-public class ElderlyCareSystemApplication {
+@MapperScan("com.neusoft.carecenter.mapper")
+public class CareCenterApplication {
     public static void main(String[] args) {
-        SpringApplication.run(ElderlyCareSystemApplication.class, args);
+        SpringApplication.run(CareCenterApplication.class, args);
     }
 
     // 鍚姩鑷姩鎵撳紑娴忚鍣?
@@ -775,13 +775,13 @@ public class ElderlyCareSystemApplication {
 ``server.port=8080
 # MySQL
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-spring.datasource.url=jdbc:mysql://localhost:3306/elderly_care?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+spring.datasource.url=jdbc:mysql://localhost:3306/neusoft_care?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
 spring.datasource.username=root
 spring.datasource.password=123456
 
 # MyBatis Plus
 mybatis-plus.mapper-locations=classpath:/mapper/*.xml
-mybatis-plus.type-aliases-package=com.neusoft.elderlycaresystem.entity
+mybatis-plus.type-aliases-package=com.neusoft.carecenter.entity
 
 # ??
 mybatis-plus.configuration.log-impl=org.apache.ibatis.logging.stdout.StdOutImpl
@@ -1190,4 +1190,6 @@ Content-Type: application/json
     </build>
 
 </project>``
+
+
 

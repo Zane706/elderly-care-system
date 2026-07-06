@@ -2,7 +2,7 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>客户管理 - 养老院管理系统</title>
+    <title>客户管理 - 东软颐养中心管理系统</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <div class="content">
         <div class="toolbar">
             <div class="toolbar-left">
-                <input class="search-input" id="searchInput" placeholder="搜索客户姓名或房间..." oninput="loadData(1)">
+                <input class="search-input" id="searchInput" placeholder="搜索客户姓名或房间.." oninput="loadData(1)">
             </div>
             <div class="toolbar-right">
                 <button class="btn btn-primary" onclick="showAddModal()">+ 新增客户</button>
@@ -45,23 +45,28 @@
             <div class="form-group"><label>年龄</label><input id="age" type="number" placeholder="请输入年龄"></div>
         </div>
         <div class="form-row">
-            <div class="form-group"><label>房间号</label><input id="room" placeholder="如 301"></div>
-            <div class="form-group"><label>床号</label><input id="bed" placeholder="如 01"></div>
-        </div>
-        <div class="form-row">
+            <div class="form-group"><label>选择床位</label>
+                <select id="bedSelect">
+                    <option value="">-- 不分配床位 --</option>
+                </select>
+            </div>
             <div class="form-group"><label>护理级别</label>
                 <select id="level"><option>一级护理</option><option selected>二级护理</option><option>三级护理</option></select>
             </div>
-            <div class="form-group"><label>状态</label>
-                <select id="status"><option>入住</option><option>外出</option><option>退住</option></select>
-            </div>
         </div>
         <div class="form-row">
+            <div class="form-group"><label>状态</label>
+                <select id="status" onchange="onStatusChange()">
+                    <option>入住</option>
+                    <option>外出</option>
+                    <option>退住</option>
+                </select>
+            </div>
             <div class="form-group"><label>家属电话</label><input id="contact" placeholder="请输入电话"></div>
-            <div class="form-group"><label>饮食要求</label><input id="diet" placeholder="如 低盐饮食"></div>
         </div>
-        <div class="form-group"><label>床位状态</label>
-            <select id="bedState"><option>已占</option><option>空闲</option></select>
+        <div class="form-row">
+            <div class="form-group"><label>饮食要求</label><input id="diet" placeholder="如：低盐饮食"></div>
+            <div class="form-group"><label>&nbsp;</label><div style="height:10px"></div></div>
         </div>
         <div class="modal-footer">
             <button class="btn" style="background:#eee;" onclick="closeModal()">取消</button>
@@ -72,6 +77,7 @@
 
 <script>
 let currentPage = 1;
+let allCustomers = [];
 
 async function loadData(page) {
     currentPage = page || 1;
@@ -89,6 +95,7 @@ function renderTable(data) {
         tbody.innerHTML = '<tr><td colspan="8" class="empty">暂无数据</td></tr>';
         return;
     }
+    allCustomers = data;
     tbody.innerHTML = data.map(c => `
         <tr>
             <td>${c.id}</td>
@@ -118,13 +125,35 @@ function renderPagination(totalPages, current, total) {
     el.innerHTML = html;
 }
 
-function showAddModal() {
+async function loadFreeBeds() {
+    const resp = await fetch('/api/bed/list-with-customer');
+    const result = await resp.json();
+    if (!result.success) return [];
+    return result.data;
+}
+
+async function showAddModal() {
     document.getElementById('modalTitle').textContent = '新增客户';
     document.getElementById('editId').value = '';
-    ['name','age','room','bed','contact','diet'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('name').value = '';
+    document.getElementById('age').value = '';
     document.getElementById('level').value = '二级护理';
     document.getElementById('status').value = '入住';
-    document.getElementById('bedState').value = '已占';
+    document.getElementById('contact').value = '';
+    document.getElementById('diet').value = '';
+
+    // 加载空闲床位
+    const beds = await loadFreeBeds();
+    const select = document.getElementById('bedSelect');
+    select.innerHTML = '<option value="">-- 不分配床位 --</option>';
+    beds.filter(b => b.status === '空闲').forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.room + '|' + b.bedNum;
+        opt.textContent = b.room + ' - ' + b.bedNum + '（空闲）';
+        select.appendChild(opt);
+    });
+    select.value = '';
+
     document.getElementById('modal').classList.add('show');
 }
 
@@ -137,28 +166,56 @@ async function editData(id) {
     document.getElementById('editId').value = c.id;
     document.getElementById('name').value = c.name || '';
     document.getElementById('age').value = c.age || '';
-    document.getElementById('room').value = c.room || '';
-    document.getElementById('bed').value = c.bed || '';
     document.getElementById('level').value = c.level || '二级护理';
     document.getElementById('status').value = c.status || '入住';
     document.getElementById('contact').value = c.contact || '';
     document.getElementById('diet').value = c.diet || '';
-    document.getElementById('bedState').value = c.bedState || '已占';
+
+    // 加载所有床位（包括已占用的，因为当前客户可能已被分配）
+    const beds = await loadFreeBeds();
+    const select = document.getElementById('bedSelect');
+    select.innerHTML = '<option value="">-- 不分配床位 --</option>';
+    beds.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.room + '|' + b.bedNum;
+        const occupied = b.status === '占用' && b.customerName;
+        opt.textContent = b.room + ' - ' + b.bedNum + (occupied ? '（由 ' + b.customerName + ' 占用）' : (b.status === '占用' ? '（占用）' : '（空闲）'));
+        select.appendChild(opt);
+        // 选中当前客户分配的床位
+        if (c.room === b.room && c.bed === b.bedNum) {
+            select.value = b.room + '|' + b.bedNum;
+        }
+    });
+
     document.getElementById('modal').classList.add('show');
 }
 
 function closeModal() { document.getElementById('modal').classList.remove('show'); }
 
+function onStatusChange() {
+    const status = document.getElementById('status').value;
+    if (status === '退住') {
+        document.getElementById('bedSelect').value = '';
+    }
+}
+
 async function saveData() {
     const id = document.getElementById('editId').value;
+    const bedVal = document.getElementById('bedSelect').value;
+    let room = '', bed = '';
+    if (bedVal) {
+        const parts = bedVal.split('|');
+        room = parts[0];
+        bed = parts[1];
+    }
+
     const data = {
         name: document.getElementById('name').value,
         age: parseInt(document.getElementById('age').value) || null,
-        room: document.getElementById('room').value,
-        bed: document.getElementById('bed').value,
+        room: room,
+        bed: bed,
         level: document.getElementById('level').value,
         status: document.getElementById('status').value,
-        bedState: document.getElementById('bedState').value,
         contact: document.getElementById('contact').value,
         diet: document.getElementById('diet').value
     };
@@ -169,9 +226,9 @@ async function saveData() {
     if (id) data.id = parseInt(id);
 
     const resp = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-    const result = await resp.json();
-    alert(result.message);
-    if (result.success) { closeModal(); loadData(); }
+    const json = await resp.json();
+    alert(json.message);
+    if (json.success) { closeModal(); loadData(); }
 }
 
 async function deleteData(id) {

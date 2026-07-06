@@ -1,5 +1,5 @@
 -- ============================================================
--- 养老院管理系统 - 数据库初始化脚本
+-- 东软颐养中心管理系统 - 数据库初始化脚本
 -- ============================================================
 CREATE DATABASE IF NOT EXISTS elderly_care
     DEFAULT CHARACTER SET utf8mb4
@@ -95,3 +95,5 @@ INSERT INTO nursing_record (customer_id, content, operator) VALUES
 INSERT INTO operation_log (customer_id, log_text, operator) VALUES
 (1, '张三办理入住手续，分配房间301-01', '系统管理员'),
 (2, '李四办理入住手续，分配房间205-02', '系统管理员');
+
+
